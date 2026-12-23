@@ -1,0 +1,41 @@
+
+@media (max-width: 900px) {
+  .app-header {
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .library-view {
+    padding: var(--spacing-lg);
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --sidebar-width: 155px;
+    --book-width: 92px;
+    --book-height: 136px;
+    --shelf-height: 176px;
+  }
+
+  .library-view,
+  .notebook-content,
+  .notebook-sidebar {
+    padding: var(--spacing-md);
+  }
+
+  .library-heading h2 {
+    font-size: var(--font-size-xl);
+  }
+
+  .shelf-space {
+    padding-inline: var(--spacing-sm);
+  }
+
+  .app-footer {
+    flex-direction: column;
+  }
+}

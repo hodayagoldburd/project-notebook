@@ -1,0 +1,30 @@
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-footer {
+  background: var(--color-sidebar);
+  border-top: 1px solid var(--color-border);
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.unsaved-message {
+  background: var(--color-warning-bg);
+  padding: 10px var(--spacing-lg);
+  font-size: 13px;
+}
+
+.status-message {
+  padding: 10px var(--spacing-lg);
+  font-size: 13px;
+}

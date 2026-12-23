@@ -1,0 +1,87 @@
+
+.notebook-layout {
+  display: grid;
+  grid-template-columns:
+    var(--sidebar-width)
+    minmax(0, 1fr);
+
+  flex: 1;
+  min-height: 0;
+}
+
+/* Sections and pages */
+
+.notebook-sidebar {
+  background: var(--color-sidebar);
+  padding: var(--spacing-lg);
+  border-right: 1px solid var(--color-border);
+}
+
+.notebook-sidebar h2 {
+  font-family: var(--font-display);
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-xl);
+  margin-bottom: var(--spacing-lg);
+}
+
+.notebook-section {
+  margin-bottom: var(--spacing-md);
+}
+
+.notebook-section h3 {
+  font-size: var(--font-size-md);
+  color: var(--color-muted);
+  margin-bottom: var(--spacing-sm);
+}
+
+.page-btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  padding: 10px;
+  text-align: left;
+  color: var(--color-text);
+}
+
+.page-btn:hover {
+  background: var(--color-hover);
+}
+
+.page-btn.active {
+  background: var(--color-primary);
+  color: var(--color-paper);
+}
+
+/* Writing area */
+
+.notebook-content {
+  background: var(--color-paper);
+  padding: var(--spacing-xl);
+  display: flex;
+  flex-direction: column;
+}
+
+.notebook-content h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.page-editor {
+  flex: 1;
+  width: 100%;
+  min-height: 320px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-text);
+
+  line-height: 1.8;
+  font-size: var(--font-size-lg);
+  padding: 20px;
+  resize: vertical;
+}

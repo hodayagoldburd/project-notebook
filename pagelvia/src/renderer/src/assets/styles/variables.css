@@ -1,0 +1,65 @@
+
+:root {
+  /* Brand palette */
+  --color-primary: #264841;
+  --color-secondary: #42777a;
+  --color-gold: #ad843c;
+  --color-olive: #667849;
+  --color-bordeaux: #92595b;
+  --color-slate: #6b778e;
+
+  /* Library materials */
+  --color-wood: #99754f;
+  --color-wood-dark: #705438;
+  --color-wood-light: #b89770;
+  --color-shelf-bg: #eae5d8;
+  --color-cover-paper: #ded6bd;
+  --color-cover-decoration: #e9d9b4;
+  --color-cover-text: #fff6df;
+
+  /* Interface colors */
+  --color-bg: #f4f0e6;
+  --color-sidebar: #e7e7db;
+  --color-paper: #fffdf7;
+  --color-text: #37463e;
+  --color-muted: #7d8275;
+  --color-border: #d5d4c5;
+  --color-warning: #ad843c;
+  --color-warning-bg: #efe1ba;
+  --color-hover: #d9e3d9;
+  --color-header-border: #82978d;
+  --color-brand-spine: #80612e;
+
+  /* Typography */
+  --font-primary: 'Segoe UI', Arial, sans-serif;
+  --font-display: Georgia, serif;
+
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 22px;
+  --font-size-xxl: 32px;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* Border radius */
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Dimensions */
+  --sidebar-width: 220px;
+  --book-width: 112px;
+  --book-height: 158px;
+  --shelf-height: 200px;
+  --shelf-board-height: 11px;
+
+  /* Animations */
+  --transition-fast: 180ms ease;
+  --transition-normal: 300ms ease;
+}

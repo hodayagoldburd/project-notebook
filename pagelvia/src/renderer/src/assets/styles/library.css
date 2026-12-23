@@ -1,0 +1,27 @@
+
+.library-view {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px;
+}
+
+.library-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.library-heading h2 {
+  font-family: var(--font-display);
+  color: var(--color-primary);
+  font-size: var(--font-size-xxl);
+  font-weight: 500;
+}
+
+.notebook-count {
+  color: var(--color-muted);
+  font-size: 13px;
+}

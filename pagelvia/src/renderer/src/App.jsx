@@ -1,5 +1,8 @@
 
 import { useState } from 'react'
+import AppHeader from './components/AppHeader'
+import NotebookLibrary from './components/NotebookLibrary'
+import NotebookEditor from './components/NotebookEditor'
 
 function App() {
   const [title, setTitle] = useState('')
@@ -8,6 +11,8 @@ function App() {
   const [activePageId, setActivePageId] = useState(null)
   const [message, setMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [isDirty, setIsDirty] = useState(false)
+  const [view, setView] = useState('library')
 
   const pages = notebook?.sections.flatMap(
     section => section.pages
@@ -22,15 +27,17 @@ function App() {
 
     setNotebook(result.notebook)
     setFilePath(result.filePath)
+    setIsDirty(false)
 
     const firstPage = result.notebook.sections
       .flatMap(section => section.pages)[0]
 
     setActivePageId(firstPage?.id || null)
+    setView('editor')
   }
 
   async function onCreateNotebook() {
-    if (!title.trim()) return
+    if (!title.trim() || isDirty || isLoading) return
 
     setIsLoading(true)
     setMessage('')
@@ -51,6 +58,8 @@ function App() {
   }
 
   async function onOpenNotebook() {
+    if (isDirty || isLoading) return
+
     setIsLoading(true)
     setMessage('')
 
@@ -65,71 +74,97 @@ function App() {
     }
   }
 
+  function onUpdatePage(content) {
+    setNotebook(prev => ({
+      ...prev,
+      sections: prev.sections.map(section => ({
+        ...section,
+        pages: section.pages.map(page =>
+          page.id === activePageId
+            ? { ...page, content }
+            : page
+        )
+      }))
+    }))
+
+    setIsDirty(true)
+    setMessage('')
+  }
+
+  async function onSaveNotebook() {
+    if (!notebook || !isDirty || isLoading) return
+
+    setIsLoading(true)
+    setMessage('')
+
+    try {
+      const savedNotebook =
+        await window.api.saveNotebook(notebook)
+
+      setNotebook(savedNotebook)
+      setIsDirty(false)
+      setMessage('Notebook saved successfully')
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   return (
     <main className="app">
-      <header>
-        <h1>Pagelvia</h1>
+      <AppHeader
+        title={title}
+        onTitleChange={setTitle}
+        onCreate={onCreateNotebook}
+        onOpen={onOpenNotebook}
+        onSave={onSaveNotebook}
+        onShowLibrary={() => setView('library')}
+        isLoading={isLoading}
+        isDirty={isDirty}
+        hasNotebook={Boolean(notebook)}
+        view={view}
+      />
 
-        <input
-          type="text"
-          placeholder="Notebook name"
-          value={title}
-          onChange={ev => setTitle(ev.target.value)}
-        />
-
-        <button
-          onClick={onCreateNotebook}
-          disabled={!title.trim() || isLoading}
-        >
-          Create Notebook
-        </button>
-
-        <button
-          onClick={onOpenNotebook}
-          disabled={isLoading}
-        >
-          Open Notebook
-        </button>
-      </header>
-
-      {notebook && (
-        <div className="notebook-layout">
-          <aside className="notebook-sidebar">
-            <h2>{notebook.title}</h2>
-
-            {notebook.sections.map(section => (
-              <div key={section.id}>
-                <h3>{section.title}</h3>
-
-                {section.pages.map(page => (
-                  <button
-                    key={page.id}
-                    onClick={() => setActivePageId(page.id)}
-                    className={
-                      activePageId === page.id ? 'active' : ''
-                    }
-                  >
-                    {page.title}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </aside>
-
-          <section className="notebook-content">
-            {activePage && (
-              <>
-                <h2>{activePage.title}</h2>
-                <p>{activePage.content || 'Empty page'}</p>
-              </>
-            )}
-          </section>
-        </div>
+      {isDirty && (
+        <p className="unsaved-message">
+          You have unsaved changes
+        </p>
       )}
 
-      {message && <p>{message}</p>}
+      {view === 'library' && (
+        <NotebookLibrary
+          notebook={notebook}
+          onOpenNotebook={() => setView('editor')}
+        />
+      )}
 
-      {filePath && <footer>{filePath}</footer>}
+      {view === 'editor' && notebook && (
+        <NotebookEditor
+          notebook={notebook}
+          activePage={activePage}
+          activePageId={activePageId}
+          onSelectPage={setActivePageId}
+          onUpdatePage={onUpdatePage}
+          isLoading={isLoading}
+        />
+      )}
+
+      {message && (
+        <p className="status-message" role="status">
+          {message}
+        </p>
+      )}
+
+      <footer className="app-footer">
+        <span>{filePath || 'Local library'}</span>
+
+        {notebook && (
+          <span>
+            {isDirty ? 'Unsaved changes' : 'Saved'}
+          </span>
+        )}
+      </footer>
     </main>
   )
 }

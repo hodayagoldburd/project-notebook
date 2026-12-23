@@ -1,0 +1,52 @@
+
+.book-cover {
+  --book-color: var(--color-olive);
+
+  width: var(--book-width);
+  height: var(--book-height);
+  flex-shrink: 0;
+
+  position: relative;
+  border: 0;
+  border-radius: 3px 7px 3px 2px;
+  background: var(--book-color);
+  color: var(--color-cover-text);
+  padding: 20px 12px 20px 17px;
+
+  box-shadow:
+    inset 7px 0 rgba(0, 0, 0, 0.16),
+    3px 1px 5px rgba(0, 0, 0, 0.16);
+
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+/* Visible paper at the bottom */
+.book-cover::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  left: 11px;
+  bottom: 3px;
+  height: 4px;
+  background: var(--color-cover-paper);
+  border-radius: 1px;
+}
+
+.book-cover:hover,
+.book-cover:focus-visible {
+  transform: translateY(-8px);
+  box-shadow: 5px 9px 12px rgba(0, 0, 0, 0.2);
+}
+
+.book-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+
+  border: 1px solid var(--color-cover-decoration);
+  border-radius: 2px;
+  padding: 12px 5px;
+}

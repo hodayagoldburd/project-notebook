@@ -1,7 +1,7 @@
+
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
-// Custom APIs for renderer
 const api = {
   createNotebook: (title) => {
     return ipcRenderer.invoke('notebook:create', title)
@@ -9,11 +9,13 @@ const api = {
 
   openNotebook: () => {
     return ipcRenderer.invoke('notebook:open')
+  },
+
+  saveNotebook: (notebook) => {
+    return ipcRenderer.invoke('notebook:save', notebook)
   }
 }
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
+
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)

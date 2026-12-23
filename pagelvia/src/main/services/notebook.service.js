@@ -5,7 +5,8 @@ import {
   readFile,
   rename,
   unlink
-} from 'node:fs/promises'import { randomUUID } from 'node:crypto'
+} from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 
 async function createNotebook(parentWindow, title) {
