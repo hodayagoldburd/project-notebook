@@ -5,6 +5,10 @@ import { electronAPI } from '@electron-toolkit/preload'
 const api = {
   createNotebook: (title) => {
     return ipcRenderer.invoke('notebook:create', title)
+  },
+
+  openNotebook: () => {
+    return ipcRenderer.invoke('notebook:open')
   }
 }
 // Use `contextBridge` APIs to expose Electron APIs to

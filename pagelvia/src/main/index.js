@@ -1,13 +1,15 @@
+
 import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { notebookService } from './services/notebook.service'
 
+const openedNotebooks = new WeakMap()
+
 function createWindow() {
-  // Create the browser window.
   const mainWindow = new BrowserWindow({
-      title: 'Pagelvia',
+    title: 'Pagelvia',
     width: 900,
     height: 670,
     show: false,
@@ -28,8 +30,6 @@ function createWindow() {
     return { action: 'deny' }
   })
 
-  // HMR for renderer base on electron-vite cli.
-  // Load the remote URL for development or the local html file for production.
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
@@ -37,49 +37,83 @@ function createWindow() {
   }
 }
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
-  // Set app user model id for windows
-electronApp.setAppUserModelId('com.pagelvia.desktop')
-  // Default open or close DevTools by F12 in development
-  // and ignore CommandOrControl + R in production.
-  // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
+  electronApp.setAppUserModelId('com.pagelvia.desktop')
+
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
+  // Create notebook
+  ipcMain.handle('notebook:create', async (event, title) => {
+    const parentWindow = BrowserWindow.fromWebContents(event.sender)
 
-ipcMain.handle('notebook:create', async (event, title) => {
-  const parentWindow = BrowserWindow.fromWebContents(event.sender)
+    if (!parentWindow) {
+      throw new Error('Application window not found')
+    }
 
-  if (!parentWindow) {
-    throw new Error('Application window not found')
-  }
+    const result = await notebookService.createNotebook(
+      parentWindow,
+      title
+    )
 
-  return notebookService.createNotebook(parentWindow, title)
-})
+    if (!result.canceled) {
+      openedNotebooks.set(event.sender, result)
+    }
+
+    return result
+  })
+
+  // Open notebook
+  ipcMain.handle('notebook:open', async (event) => {
+    const parentWindow = BrowserWindow.fromWebContents(event.sender)
+
+    if (!parentWindow) {
+      throw new Error('Application window not found')
+    }
+
+    const result = await notebookService.openNotebook(parentWindow)
+
+    if (!result.canceled) {
+      openedNotebooks.set(event.sender, result)
+    }
+
+    return result
+  })
+
+  // Save notebook
+  ipcMain.handle('notebook:save', async (event, notebook) => {
+    const opened = openedNotebooks.get(event.sender)
+
+    if (!opened) {
+      throw new Error('No notebook is currently open')
+    }
+
+    const savedNotebook = await notebookService.saveNotebook(
+      opened.filePath,
+      opened.notebook,
+      notebook
+    )
+
+    openedNotebooks.set(event.sender, {
+      ...opened,
+      notebook: savedNotebook
+    })
+
+    return savedNotebook
+  })
 
   createWindow()
 
-  app.on('activate', function () {
-    // On macOS it's common to re-create a window in the app when the
-    // dock icon is clicked and there are no other windows open.
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow()
+    }
   })
 })
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
   }
 })
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and require them here.

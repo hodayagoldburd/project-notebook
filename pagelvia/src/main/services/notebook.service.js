@@ -1,7 +1,11 @@
 
 import { app, dialog } from 'electron'
-import { writeFile } from 'node:fs/promises'
-import { randomUUID } from 'node:crypto'
+import {
+  writeFile,
+  readFile,
+  rename,
+  unlink
+} from 'node:fs/promises'import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 
 async function createNotebook(parentWindow, title) {
@@ -73,6 +77,106 @@ async function createNotebook(parentWindow, title) {
   }
 }
 
+
+async function openNotebook(parentWindow) {
+  const result = await dialog.showOpenDialog(parentWindow, {
+    title: 'Open notebook',
+    properties: ['openFile'],
+    filters: [
+      {
+        name: 'Pagelvia Notebook',
+        extensions: ['pglv']
+      }
+    ]
+  })
+
+  if (result.canceled || !result.filePaths.length) {
+    return { canceled: true }
+  }
+
+  const filePath = result.filePaths[0]
+
+  const content = await readFile(filePath, 'utf8')
+
+  const notebook = JSON.parse(content)
+
+  if (
+    notebook?.format !== 'pagelvia' ||
+    notebook.version !== 1 ||
+    typeof notebook.title !== 'string' ||
+    !Array.isArray(notebook.sections)
+  ) {
+    throw new Error('Invalid Pagelvia notebook')
+  }
+
+  if (
+    !notebook.sections.every(section =>
+      section &&
+      typeof section.id === 'string' &&
+      typeof section.title === 'string' &&
+      Array.isArray(section.pages) &&
+      section.pages.every(page =>
+        page &&
+        typeof page.id === 'string' &&
+        typeof page.title === 'string' &&
+        typeof page.content === 'string'
+      )
+    )
+  ) {
+    throw new Error('Invalid notebook structure')
+  }
+
+  return {
+    canceled: false,
+    filePath,
+    notebook
+  }
+}
+
+
+async function saveNotebook(filePath, originalNotebook, notebook) {
+  if (notebook?.id !== originalNotebook.id) {
+    throw new Error('Notebook ID does not match')
+  }
+
+  const currentContent = await readFile(filePath, 'utf8')
+  const currentNotebook = JSON.parse(currentContent)
+
+  if (
+    JSON.stringify(currentNotebook) !==
+    JSON.stringify(originalNotebook)
+  ) {
+    throw new Error('The notebook was changed outside Pagelvia')
+  }
+
+  const updatedNotebook = {
+    ...notebook,
+    updatedAt: new Date().toISOString()
+  }
+
+  const tempPath = `${filePath}.${randomUUID()}.tmp`
+
+  try {
+    await writeFile(
+      tempPath,
+      JSON.stringify(updatedNotebook, null, 2),
+      { encoding: 'utf8', flag: 'wx' }
+    )
+
+    await rename(tempPath, filePath)
+  } finally {
+    await unlink(tempPath).catch(() => {})
+  }
+
+  return updatedNotebook
+}
+
+
+
 export const notebookService = {
-  createNotebook
+  createNotebook,
+    openNotebook,
+      saveNotebook
+
+
 }
