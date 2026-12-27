@@ -1,9 +1,9 @@
 {
   "name": "pagelvia",
-  "version": "1.0.0",
-  "description": "An Electron application with React",
+  "version": "1.0.0-alpha.1",
+  "description": "A personal digital library for independent local notebooks.",
   "main": "./out/main/index.js",
-  "author": "example.com",
+  "author": "Hodaya Hazan Goldburd",
   "homepage": "https://electron-vite.org",
   "scripts": {
     "format": "prettier --write .",
@@ -13,10 +13,10 @@
     "build": "electron-vite build",
     "postinstall": "install-electron && electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
-    "build:win": "npm run build && electron-builder --win",
+    "build:win": "npm run build && electron-builder --win --publish never",
     "build:mac": "npm run build && electron-builder --mac",
-    "build:linux": "npm run build && electron-builder --linux"
-  },
+    "build:linux": "npm run build && electron-builder --linux",
+"build:store": "npm run build && electron-builder --config electron-builder.store.yml --win appx --publish never"  },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0"

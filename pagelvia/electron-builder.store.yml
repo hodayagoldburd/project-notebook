@@ -1,0 +1,34 @@
+appId: com.pagelvia.desktop
+productName: Pagelvia
+
+directories:
+  buildResources: build
+  output: dist-store
+
+files:
+  - 'out/**/*'
+  - 'resources/**/*'
+  - 'package.json'
+  - '!**/*.pglv'
+  - '!**/library.json'
+
+asarUnpack:
+  - resources/**
+
+win:
+  executableName: pagelvia
+  target:
+    - appx
+  icon: build/icon.ico
+
+appx:
+  applicationId: Pagelvia
+  identityName: HodayaHazanGoldburd.Pagelvia
+  publisher: "CN=5797EB08-2DBB-4EE6-A802-3082B47A4A42"
+  publisherDisplayName: "Hodaya Hazan Goldburd"
+  displayName: Pagelvia
+  backgroundColor: "#264841"
+  languages:
+    - en-US
+
+npmRebuild: false
