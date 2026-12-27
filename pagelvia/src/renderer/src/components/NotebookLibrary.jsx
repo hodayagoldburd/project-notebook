@@ -1,4 +1,8 @@
-function NotebookLibrary({ library }) {
+function NotebookLibrary({
+  library,
+  onOpenNotebook,
+  isLoading
+}) {
   const shelves = library.reduce((acc, notebook) => {
     const category = notebook.category || 'Uncategorized'
 
@@ -41,17 +45,21 @@ function NotebookLibrary({ library }) {
 
           <div className="shelf-space">
             {notebooks.map(notebook => (
-              <div
-                key={notebook.id}
-                className="book-cover"
-                style={{
-                  '--book-color': notebook.color || '#667849'
-                }}
-              >
-                <span className="book-title">
-                  {notebook.title}
-                </span>
-              </div>
+              <button
+  key={notebook.id}
+  type="button"
+  className="book-cover"
+  style={{
+    '--book-color': notebook.color || '#667849'
+  }}
+  onClick={() => onOpenNotebook(notebook.id)}
+  disabled={isLoading}
+  title={`Open ${notebook.title}`}
+>
+  <span className="book-title">
+    {notebook.title}
+  </span>
+</button>
             ))}
           </div>
 

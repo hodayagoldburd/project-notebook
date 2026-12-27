@@ -1,4 +1,3 @@
-
 export default function AppHeader({
   title,
   onTitleChange,
@@ -13,48 +12,57 @@ export default function AppHeader({
 }) {
   return (
     <header className="app-header">
+
       <div className="brand">
-        <span className="brand-mark" aria-hidden="true"></span>
+        <span className="brand-mark" aria-hidden="true" />
         <h1>Pagelvia</h1>
       </div>
 
       <nav className="header-actions">
-        <button
-          onClick={onShowLibrary}
-          aria-pressed={view === 'library'}
-        >
-          My Library
-        </button>
 
-        <input
-          type="text"
-          aria-label="Notebook name"
-          placeholder="Notebook name"
-          value={title}
-          onChange={ev => onTitleChange(ev.target.value)}
-        />
+        {view === 'library' && (
+          <>
+            <input
+              type="text"
+              aria-label="Notebook name"
+              placeholder="Notebook name"
+              value={title}
+              onChange={ev => onTitleChange(ev.target.value)}
+            />
 
-        <button
-          className="primary-btn"
-          onClick={onCreate}
-          disabled={!title.trim() || isLoading || isDirty}
-        >
-          New Notebook
-        </button>
+            <button
+              className="primary-btn"
+              onClick={onCreate}
+              disabled={!title.trim() || isLoading}
+            >
+              New Notebook
+            </button>
 
-        <button
-          onClick={onOpen}
-          disabled={isLoading || isDirty}
-        >
-          Open
-        </button>
+            <button
+              onClick={onOpen}
+              disabled={isLoading}
+            >
+              Open
+            </button>
+          </>
+        )}
 
-        <button
-          onClick={onSave}
-          disabled={!hasNotebook || !isDirty || isLoading}
-        >
-          Save
-        </button>
+        {view === 'editor' && (
+          <>
+            <button onClick={onShowLibrary}>
+              My Library
+            </button>
+
+            <button
+              className="primary-btn"
+              onClick={onSave}
+              disabled={!hasNotebook || !isDirty || isLoading}
+            >
+              Save
+            </button>
+          </>
+        )}
+
       </nav>
     </header>
   )

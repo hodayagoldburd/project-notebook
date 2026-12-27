@@ -12,7 +12,16 @@ const api = {
     ipcRenderer.invoke('notebook:save', notebook),
 
   getLibrary: () =>
-    ipcRenderer.invoke('library:get')
+    ipcRenderer.invoke('library:get'),
+
+  openFromLibrary: entryId =>
+    ipcRenderer.invoke('library:open', entryId),
+
+  getWindowContext: () =>
+    ipcRenderer.invoke('window:get-context'),
+
+  showLibrary: () =>
+    ipcRenderer.invoke('window:show-library')
 }
 
 if (process.contextIsolated) {

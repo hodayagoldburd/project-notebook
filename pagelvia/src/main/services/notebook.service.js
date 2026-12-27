@@ -95,8 +95,11 @@ async function openNotebook(parentWindow) {
     return { canceled: true }
   }
 
-  const filePath = result.filePaths[0]
+  return readNotebook(result.filePaths[0])
+}
 
+
+async function readNotebook(filePath) {
   const content = await readFile(filePath, 'utf8')
 
   const notebook = JSON.parse(content)
@@ -176,8 +179,7 @@ async function saveNotebook(filePath, originalNotebook, notebook) {
 
 export const notebookService = {
   createNotebook,
-    openNotebook,
-      saveNotebook
-
-
+  openNotebook,
+  readNotebook,
+  saveNotebook
 }

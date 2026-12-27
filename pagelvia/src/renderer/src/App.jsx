@@ -11,8 +11,9 @@ function App() {
   const [message, setMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isDirty, setIsDirty] = useState(false)
-  const [view, setView] = useState('library')
+  const [view, setView] = useState(null)
   const [library, setLibrary] = useState([])
+
 
   const pages = notebook?.sections.flatMap(
     section => section.pages
@@ -23,44 +24,89 @@ function App() {
   )
 
 
-useEffect(() => {
-  if (view !== 'library') return
+  // Initialize current window
 
-  let ignore = false
+  useEffect(() => {
+    let ignore = false
 
-  window.api.getLibrary()
-    .then(result => {
-      if (!ignore) {
-        setLibrary(result)
+    async function initializeWindow() {
+      try {
+        const context = await window.api.getWindowContext()
+
+        if (ignore) return
+
+        if (context.view === 'library') {
+          const result = await window.api.getLibrary()
+
+          if (ignore) return
+
+          setLibrary(result)
+          document.title = 'Pagelvia — My Library'
+        }
+
+        if (context.view === 'editor') {
+          setNotebook(context.notebook)
+          setFilePath(context.filePath)
+
+          const firstPage = context.notebook.sections
+            .flatMap(section => section.pages)[0]
+
+          setActivePageId(firstPage?.id || null)
+
+          document.title =
+            `Pagelvia — ${context.notebook.title}`
+        }
+
+        setView(context.view)
+
+      } catch (error) {
+        if (!ignore) {
+          setMessage(error.message)
+        }
       }
-    })
-    .catch(error => {
-      if (!ignore) {
-        setMessage(error.message)
+    }
+
+    initializeWindow()
+
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+
+  // Prevent accidental closing
+
+  useEffect(() => {
+    function handleBeforeUnload(event) {
+      if (isDirty) {
+        event.preventDefault()
+        event.returnValue = ''
       }
-    })
+    }
 
-  return () => {
-    ignore = true
+    window.addEventListener(
+      'beforeunload',
+      handleBeforeUnload
+    )
+
+    return () => {
+      window.removeEventListener(
+        'beforeunload',
+        handleBeforeUnload
+      )
+    }
+  }, [isDirty])
+
+
+  async function refreshLibrary() {
+    const result = await window.api.getLibrary()
+
+    setLibrary(result)
   }
-}, [view])
 
-  function loadNotebook(result) {
-    if (result.canceled) return
-
-    setNotebook(result.notebook)
-    setFilePath(result.filePath)
-    setIsDirty(false)
-
-    const firstPage = result.notebook.sections
-      .flatMap(section => section.pages)[0]
-
-    setActivePageId(firstPage?.id || null)
-    setView('editor')
-  }
 
   async function onCreateNotebook() {
-    if (!title.trim() || isDirty || isLoading) return
+    if (!title.trim() || isLoading) return
 
     setIsLoading(true)
     setMessage('')
@@ -68,36 +114,69 @@ useEffect(() => {
     try {
       const result = await window.api.createNotebook(title)
 
-      loadNotebook(result)
-
       if (!result.canceled) {
         setTitle('')
+        await refreshLibrary()
       }
+
     } catch (error) {
       setMessage(error.message)
+
     } finally {
       setIsLoading(false)
     }
   }
 
+
   async function onOpenNotebook() {
-    if (isDirty || isLoading) return
+    if (isLoading) return
 
     setIsLoading(true)
     setMessage('')
 
     try {
-      const result = await window.api.openNotebook()
+      await window.api.openNotebook()
 
-      loadNotebook(result)
     } catch (error) {
       setMessage(error.message)
+
     } finally {
       setIsLoading(false)
     }
   }
 
+
+  async function onOpenFromLibrary(entryId) {
+    if (isLoading) return
+
+    setIsLoading(true)
+    setMessage('')
+
+    try {
+      await window.api.openFromLibrary(entryId)
+
+    } catch (error) {
+      setMessage(error.message)
+
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+
+  async function onShowLibrary() {
+    try {
+      await window.api.showLibrary()
+
+    } catch (error) {
+      setMessage(error.message)
+    }
+  }
+
+
   function onUpdatePage(content) {
+    if (isLoading) return
+
     setNotebook(prev => ({
       ...prev,
       sections: prev.sections.map(section => ({
@@ -114,6 +193,7 @@ useEffect(() => {
     setMessage('')
   }
 
+
   async function onSaveNotebook() {
     if (!notebook || !isDirty || isLoading) return
 
@@ -127,22 +207,37 @@ useEffect(() => {
       setNotebook(savedNotebook)
       setIsDirty(false)
       setMessage('Notebook saved successfully')
+
     } catch (error) {
       setMessage(error.message)
+
     } finally {
       setIsLoading(false)
     }
   }
 
+
+  if (!view) {
+    return (
+      <main className="app">
+        <p className="status-message" role="status">
+          {message || 'Loading Pagelvia...'}
+        </p>
+      </main>
+    )
+  }
+
+
   return (
     <main className="app">
+
       <AppHeader
         title={title}
         onTitleChange={setTitle}
         onCreate={onCreateNotebook}
         onOpen={onOpenNotebook}
         onSave={onSaveNotebook}
-        onShowLibrary={() => setView('library')}
+        onShowLibrary={onShowLibrary}
         isLoading={isLoading}
         isDirty={isDirty}
         hasNotebook={Boolean(notebook)}
@@ -156,8 +251,12 @@ useEffect(() => {
       )}
 
       {view === 'library' && (
-  <NotebookLibrary library={library} />
-)}
+        <NotebookLibrary
+          library={library}
+          onOpenNotebook={onOpenFromLibrary}
+          isLoading={isLoading}
+        />
+      )}
 
       {view === 'editor' && notebook && (
         <NotebookEditor
@@ -185,6 +284,7 @@ useEffect(() => {
           </span>
         )}
       </footer>
+
     </main>
   )
 }
