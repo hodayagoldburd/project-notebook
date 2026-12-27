@@ -4,6 +4,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { notebookService } from './services/notebook.service'
+import { libraryService } from './services/library.service'
 
 const openedNotebooks = new WeakMap()
 
@@ -58,8 +59,17 @@ app.whenReady().then(() => {
     )
 
     if (!result.canceled) {
-      openedNotebooks.set(event.sender, result)
-    }
+  openedNotebooks.set(event.sender, result)
+
+  try {
+    await libraryService.rememberNotebook(
+      result.notebook,
+      result.filePath
+    )
+  } catch (error) {
+    console.error('Library update failed:', error)
+  }
+}
 
     return result
   })
@@ -75,8 +85,17 @@ app.whenReady().then(() => {
     const result = await notebookService.openNotebook(parentWindow)
 
     if (!result.canceled) {
-      openedNotebooks.set(event.sender, result)
-    }
+  openedNotebooks.set(event.sender, result)
+
+  try {
+    await libraryService.rememberNotebook(
+      result.notebook,
+      result.filePath
+    )
+  } catch (error) {
+    console.error('Library update failed:', error)
+  }
+}
 
     return result
   })
@@ -100,8 +119,18 @@ app.whenReady().then(() => {
       notebook: savedNotebook
     })
 
-    return savedNotebook
+       return savedNotebook
   })
+
+  // Temporary library test
+  // libraryService.getLibrary()
+  //   .then(library => console.log('Library:', library))
+  //   .catch(error => console.error(error))
+
+// Get library
+ipcMain.handle('library:get', async () => {
+  return libraryService.getLibrary()
+})
 
   createWindow()
 

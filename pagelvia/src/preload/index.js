@@ -1,19 +1,18 @@
-
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
 const api = {
-  createNotebook: (title) => {
-    return ipcRenderer.invoke('notebook:create', title)
-  },
+  createNotebook: title =>
+    ipcRenderer.invoke('notebook:create', title),
 
-  openNotebook: () => {
-    return ipcRenderer.invoke('notebook:open')
-  },
+  openNotebook: () =>
+    ipcRenderer.invoke('notebook:open'),
 
-  saveNotebook: (notebook) => {
-    return ipcRenderer.invoke('notebook:save', notebook)
-  }
+  saveNotebook: notebook =>
+    ipcRenderer.invoke('notebook:save', notebook),
+
+  getLibrary: () =>
+    ipcRenderer.invoke('library:get')
 }
 
 if (process.contextIsolated) {

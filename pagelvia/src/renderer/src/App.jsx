@@ -1,5 +1,4 @@
-
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import AppHeader from './components/AppHeader'
 import NotebookLibrary from './components/NotebookLibrary'
 import NotebookEditor from './components/NotebookEditor'
@@ -13,6 +12,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(false)
   const [isDirty, setIsDirty] = useState(false)
   const [view, setView] = useState('library')
+  const [library, setLibrary] = useState([])
 
   const pages = notebook?.sections.flatMap(
     section => section.pages
@@ -21,6 +21,29 @@ function App() {
   const activePage = pages.find(
     page => page.id === activePageId
   )
+
+
+useEffect(() => {
+  if (view !== 'library') return
+
+  let ignore = false
+
+  window.api.getLibrary()
+    .then(result => {
+      if (!ignore) {
+        setLibrary(result)
+      }
+    })
+    .catch(error => {
+      if (!ignore) {
+        setMessage(error.message)
+      }
+    })
+
+  return () => {
+    ignore = true
+  }
+}, [view])
 
   function loadNotebook(result) {
     if (result.canceled) return
@@ -133,11 +156,8 @@ function App() {
       )}
 
       {view === 'library' && (
-        <NotebookLibrary
-          notebook={notebook}
-          onOpenNotebook={() => setView('editor')}
-        />
-      )}
+  <NotebookLibrary library={library} />
+)}
 
       {view === 'editor' && notebook && (
         <NotebookEditor
