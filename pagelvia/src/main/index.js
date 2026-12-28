@@ -242,6 +242,60 @@ app.whenReady().then(() => {
     }
   })
 
+  // Rename notebook
+
+ipcMain.handle(
+  'library:rename',
+  async (event, entryId, title) => {
+    if (
+      !libraryWindow ||
+      libraryWindow.isDestroyed() ||
+      event.sender !== libraryWindow.webContents
+    ) {
+      throw new Error('Invalid library window')
+    }
+
+    const library = await libraryService.getLibrary()
+
+    const entry = library.find(
+      item => item.id === entryId
+    )
+
+    if (!entry) {
+      throw new Error('Notebook not found in library')
+    }
+
+    const filePath = await realpath(entry.filePath)
+
+    const existingWindow = notebookWindows.get(filePath)
+
+    if (existingWindow && !existingWindow.isDestroyed()) {
+      throw new Error(
+        'Please close the notebook before renaming it'
+      )
+    }
+
+    const updatedNotebook =
+      await notebookService.renameNotebook(
+        filePath,
+        entry.notebookId,
+        title
+      )
+
+    try {
+      return await libraryService.updateNotebookTitle(
+        entryId,
+        updatedNotebook.title
+      )
+    } catch (error) {
+      console.error('Library update failed:', error)
+
+      throw new Error(
+        'Notebook was renamed, but the library could not be updated. Please retry.'
+      )
+    }
+  }
+)
 
   // Save notebook
 

@@ -77,8 +77,30 @@ async function rememberNotebook(notebook, filePath) {
   return library
 }
 
+async function updateNotebookTitle(entryId, title) {
+  const library = await getLibrary()
+
+  const entryIndex = library.findIndex(
+    item => item.id === entryId
+  )
+
+  if (entryIndex === -1) {
+    throw new Error('Notebook not found in library')
+  }
+
+  library[entryIndex] = {
+    ...library[entryIndex],
+    title
+  }
+
+  await saveLibrary(library)
+
+  return library
+}
+
 export const libraryService = {
   getLibrary,
   saveLibrary,
-  rememberNotebook
+  rememberNotebook,
+  updateNotebookTitle
 }

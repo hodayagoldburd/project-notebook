@@ -17,6 +17,9 @@ const api = {
   openFromLibrary: entryId =>
     ipcRenderer.invoke('library:open', entryId),
 
+  renameNotebook: (entryId, title) =>
+  ipcRenderer.invoke('library:rename', entryId, title),
+
   getWindowContext: () =>
     ipcRenderer.invoke('window:get-context'),
 

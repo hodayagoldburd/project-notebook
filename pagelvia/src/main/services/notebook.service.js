@@ -175,11 +175,44 @@ async function saveNotebook(filePath, originalNotebook, notebook) {
   return updatedNotebook
 }
 
+async function renameNotebook(filePath, expectedNotebookId, title) {
+  if (typeof title !== 'string' || !title.trim()) {
+    throw new Error('Notebook title is required')
+  }
 
+  const result = await readNotebook(filePath)
+
+  const notebook = result.notebook
+
+  if (
+    typeof expectedNotebookId !== 'string' ||
+    notebook.id !== expectedNotebookId
+  ) {
+    throw new Error('Notebook ID does not match')
+  }
+
+  const newTitle = title.trim()
+
+  if (notebook.title === newTitle) {
+    return notebook
+  }
+
+  const updatedNotebook = {
+    ...notebook,
+    title: newTitle
+  }
+
+  return saveNotebook(
+    filePath,
+    notebook,
+    updatedNotebook
+  )
+}
 
 export const notebookService = {
   createNotebook,
   openNotebook,
   readNotebook,
-  saveNotebook
+  saveNotebook,
+  renameNotebook
 }
