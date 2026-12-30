@@ -1,0 +1,69 @@
+.app-dialog {
+  width: min(420px, calc(100% - 32px));
+  max-width: 100%;
+
+  margin: auto;
+  padding: var(--spacing-lg);
+
+  background: var(--color-paper);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.app-dialog::backdrop {
+  background: rgba(38, 72, 65, 0.45);
+}
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--spacing-md);
+}
+
+.dialog-form h2 {
+  margin: 0;
+
+  color: var(--color-primary);
+
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+}
+
+.dialog-form input {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: var(--spacing-sm) var(--spacing-md);
+
+  background: var(--color-bg);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-primary);
+  font-size: var(--font-size-lg);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+
+.dialog-error {
+  padding: var(--spacing-sm);
+
+  color: var(--color-bordeaux);
+  background: var(--color-warning-bg);
+
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-md);
+}

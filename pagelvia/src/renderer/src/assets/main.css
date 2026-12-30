@@ -7,3 +7,5 @@
 @import './styles/notebook-cover.css';
 @import './styles/notebook-editor.css';
 @import './styles/mq.css';
+@import './styles/context-menu.css';
+@import './styles/dialog.css';

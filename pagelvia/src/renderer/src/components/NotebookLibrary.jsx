@@ -1,8 +1,17 @@
+import { useState } from 'react'
+
+import NotebookCover from './NotebookCover'
+import NotebookRenameDialog from './NotebookRenameDialog'
+
 function NotebookLibrary({
   library,
   onOpenNotebook,
+  onRenameNotebook,
   isLoading
 }) {
+  const [openMenuId, setOpenMenuId] = useState(null)
+  const [renameTarget, setRenameTarget] = useState(null)
+
   const shelves = library.reduce((acc, notebook) => {
     const category = notebook.category || 'Uncategorized'
 
@@ -17,6 +26,7 @@ function NotebookLibrary({
 
   return (
     <section className="library-view">
+
       <div className="library-heading">
         <h1>My Library</h1>
 
@@ -39,33 +49,69 @@ function NotebookLibrary({
         </div>
       )}
 
-      {Object.entries(shelves).map(([category, notebooks]) => (
-        <div className="bookshelf" key={category}>
-          <h3>{category}</h3>
+      {Object.entries(shelves).map(
+        ([category, notebooks]) => (
 
-          <div className="shelf-space">
-            {notebooks.map(notebook => (
-              <button
-  key={notebook.id}
-  type="button"
-  className="book-cover"
-  style={{
-    '--book-color': notebook.color || '#667849'
-  }}
-  onClick={() => onOpenNotebook(notebook.id)}
-  disabled={isLoading}
-  title={`Open ${notebook.title}`}
->
-  <span className="book-title">
-    {notebook.title}
-  </span>
-</button>
-            ))}
+          <div className="bookshelf" key={category}>
+            <h3>{category}</h3>
+
+            <div className="shelf-space">
+
+              {notebooks.map(notebook => (
+                <NotebookCover
+                  key={notebook.id}
+                  notebook={notebook}
+                  isLoading={isLoading}
+
+                  menuOpen={
+                    openMenuId === notebook.id
+                  }
+
+                  onOpen={() => {
+                    setOpenMenuId(null)
+                    onOpenNotebook(notebook.id)
+                  }}
+
+                  onToggleMenu={() => {
+                    setOpenMenuId(prev =>
+                      prev === notebook.id
+                        ? null
+                        : notebook.id
+                    )
+                  }}
+
+                  onCloseMenu={() => {
+                    setOpenMenuId(prev =>
+                      prev === notebook.id
+                        ? null
+                        : prev
+                    )
+                  }}
+
+                  onRename={() => {
+                    setOpenMenuId(null)
+                    setRenameTarget(notebook)
+                  }}
+                />
+              ))}
+
+            </div>
+
+            <div className="shelf-board" />
           </div>
+        )
+      )}
 
-          <div className="shelf-board" />
-        </div>
-      ))}
+      {renameTarget && (
+        <NotebookRenameDialog
+          key={renameTarget.id}
+          notebook={renameTarget}
+          onRename={onRenameNotebook}
+          onClose={() => setRenameTarget(null)}
+          isLoading={isLoading}
+        />
+      )}
+
     </section>
   )
 }

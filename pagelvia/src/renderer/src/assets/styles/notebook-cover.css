@@ -36,7 +36,7 @@
 
 .book-cover:hover,
 .book-cover:focus-visible {
-  transform: translateY(-8px);
+  /* transform: translateY(-8px); */
   box-shadow: 5px 9px 12px rgba(0, 0, 0, 0.2);
 }
 
@@ -49,4 +49,51 @@
   border: 1px solid var(--color-cover-decoration);
   border-radius: 2px;
   padding: 12px 5px;
+}
+
+.book-item {
+  position: relative;
+  flex: 0 0 auto;
+
+  transition: transform var(--transition-fast);
+}
+
+.book-item:hover {
+  transform: translateY(-6px);
+}
+
+.book-item .book-cover {
+  display: block;
+}
+
+.book-item .book-menu-toggle {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+
+  display: grid;
+  place-items: center;
+
+  width: 26px;
+  height: 26px;
+  padding: 0;
+
+  background: transparent;
+  color: var(--color-cover-text);
+
+  border: none;
+  border-radius: var(--radius-sm);
+
+  font-size: var(--font-size-xl);
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.book-item .book-menu-toggle:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.book-item .book-menu-toggle:focus-visible {
+  outline: 2px solid var(--color-cover-decoration);
 }

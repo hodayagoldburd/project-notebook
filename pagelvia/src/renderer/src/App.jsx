@@ -163,6 +163,28 @@ function App() {
     }
   }
 
+  async function onRenameNotebook(entryId, newTitle) {
+  if (isLoading) {
+    throw new Error('Another operation is in progress')
+  }
+
+  setIsLoading(true)
+  setMessage('')
+
+  try {
+    const updatedLibrary =
+      await window.api.renameNotebook(
+        entryId,
+        newTitle
+      )
+
+    setLibrary(updatedLibrary)
+    setMessage('Notebook renamed successfully')
+
+  } finally {
+    setIsLoading(false)
+  }
+}
 
   async function onShowLibrary() {
     try {
@@ -252,10 +274,11 @@ function App() {
 
       {view === 'library' && (
         <NotebookLibrary
-          library={library}
-          onOpenNotebook={onOpenFromLibrary}
-          isLoading={isLoading}
-        />
+  library={library}
+  onOpenNotebook={onOpenFromLibrary}
+  onRenameNotebook={onRenameNotebook}
+  isLoading={isLoading}
+/>
       )}
 
       {view === 'editor' && notebook && (
