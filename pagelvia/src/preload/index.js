@@ -2,8 +2,8 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
 const api = {
-  createNotebook: title =>
-    ipcRenderer.invoke('notebook:create', title),
+  createNotebook: (title, color) =>
+  ipcRenderer.invoke('notebook:create', title, color),
 
   openNotebook: () =>
     ipcRenderer.invoke('notebook:open'),

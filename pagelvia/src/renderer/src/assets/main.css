@@ -6,6 +6,7 @@
 @import './styles/bookshelf.css';
 @import './styles/notebook-cover.css';
 @import './styles/notebook-editor.css';
+@import './styles/color-picker.css';
 @import './styles/mq.css';
 @import './styles/context-menu.css';
 @import './styles/dialog.css';

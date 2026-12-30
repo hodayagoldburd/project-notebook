@@ -157,17 +157,18 @@ app.whenReady().then(() => {
 
   // Create notebook
 
-  ipcMain.handle('notebook:create', async (event, title) => {
+  ipcMain.handle('notebook:create', async (event, title, color) => {
     const parentWindow = BrowserWindow.fromWebContents(event.sender)
 
     if (!parentWindow) {
       throw new Error('Application window not found')
     }
 
-    const result = await notebookService.createNotebook(
-      parentWindow,
-      title
-    )
+   const result = await notebookService.createNotebook(
+  parentWindow,
+  title,
+  color
+)
 
     if (result.canceled) {
       return { canceled: true }

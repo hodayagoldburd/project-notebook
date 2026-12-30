@@ -30,6 +30,8 @@
   --color-header-border: #82978d;
   --color-brand-spine: #80612e;
 
+  --color-shadow: rgba(38, 72, 65, 0.2);
+
   /* Typography */
   --font-primary: 'Segoe UI', Arial, sans-serif;
   --font-display: Georgia, serif;
@@ -58,6 +60,8 @@
   --book-height: 158px;
   --shelf-height: 200px;
   --shelf-board-height: 11px;
+
+  --color-swatch-size: 32px;
 
   /* Animations */
   --transition-fast: 180ms ease;

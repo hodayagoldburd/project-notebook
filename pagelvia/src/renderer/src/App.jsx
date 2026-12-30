@@ -22,7 +22,7 @@ function App() {
   const activePage = pages.find(
     page => page.id === activePageId
   )
-
+const [notebookColor, setNotebookColor] = useState(undefined)
 
   // Initialize current window
 
@@ -112,12 +112,16 @@ function App() {
     setMessage('')
 
     try {
-      const result = await window.api.createNotebook(title)
+     const result = await window.api.createNotebook(
+  title,
+  notebookColor
+)
 
-      if (!result.canceled) {
-        setTitle('')
-        await refreshLibrary()
-      }
+     if (!result.canceled) {
+  setTitle('')
+  setNotebookColor(undefined)
+  await refreshLibrary()
+}
 
     } catch (error) {
       setMessage(error.message)
@@ -264,6 +268,8 @@ function App() {
         isDirty={isDirty}
         hasNotebook={Boolean(notebook)}
         view={view}
+        notebookColor={notebookColor}
+onNotebookColorChange={setNotebookColor}
       />
 
       {isDirty && (

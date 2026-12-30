@@ -8,13 +8,25 @@ import {
 } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
+import { DEFAULT_NOTEBOOK_COLOR } from '../../shared/notebook.constants'  
 
-async function createNotebook(parentWindow, title) {
+async function createNotebook(
+  parentWindow,
+  title,
+  color = DEFAULT_NOTEBOOK_COLOR
+) {
   if (typeof title !== 'string' || !title.trim()) {
     throw new Error('Notebook title is required')
   }
 
   title = title.trim()
+
+  if (
+  typeof color !== 'string' ||
+  !/^#[0-9a-fA-F]{6}$/.test(color)
+) {
+  throw new Error('Invalid notebook color')
+}
 
   const now = new Date().toISOString()
 
@@ -23,7 +35,7 @@ async function createNotebook(parentWindow, title) {
     version: 1,
     id: randomUUID(),
     title,
-    color: '#236e6a',
+    color: color.toLowerCase(),
     createdAt: now,
     updatedAt: now,
     sections: [

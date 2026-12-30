@@ -1,3 +1,9 @@
+import NotebookColorPicker from './NotebookColorPicker'
+
+import {
+  DEFAULT_NOTEBOOK_COLOR
+} from '../../../shared/notebook.constants'
+
 export default function AppHeader({
   title,
   onTitleChange,
@@ -8,6 +14,8 @@ export default function AppHeader({
   isLoading,
   isDirty,
   hasNotebook,
+  notebookColor,
+onNotebookColorChange,
   view
 }) {
   return (
@@ -37,6 +45,30 @@ export default function AppHeader({
             >
               New Notebook
             </button>
+
+            <details className="header-color-picker">
+  <summary className="header-color-trigger">
+    <span
+      className="selected-color-swatch"
+      style={{
+        '--selected-color':
+          notebookColor ?? DEFAULT_NOTEBOOK_COLOR
+      }}
+      aria-hidden="true"
+    />
+
+    Cover color
+  </summary>
+
+  <div className="header-color-panel">
+    <NotebookColorPicker
+      value={notebookColor}
+      onChange={onNotebookColorChange}
+      allowDefault
+      disabled={isLoading}
+    />
+  </div>
+</details>
 
             <button
               onClick={onOpen}
